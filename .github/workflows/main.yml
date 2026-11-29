@@ -1,0 +1,26 @@
+name: Promote Develop To Prod
+
+on:
+  workflow_dispatch:
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config --global user.name "github-actions"
+          git config --global user.email "github-actions@github.com"
+
+      - name: Merge develop into prod
+        run: |
+          git fetch origin
+          git checkout prod
+          git merge origin/develop --no-edit
+          git push origin prod
