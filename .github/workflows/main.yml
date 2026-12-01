@@ -1,6 +1,7 @@
 name: Deploy To Databricks Prod
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - prod
