@@ -1,0 +1,36 @@
+name: Deploy To Databricks Prod
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - prod
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Databricks CLI
+        run: pip install databricks-cli
+
+      - name: Configure Databricks
+        run: |
+          mkdir -p ~/.databricks
+
+          cat > ~/.databrickscfg << EOF
+          [DEFAULT]
+          host=${{ secrets.DATABRICKS_HOST }}
+          token=${{ secrets.DATABRICKS_TOKEN }}
+          EOF
+
+      - name: Verify Connection
+        run: |
+          databricks workspace ls /
+
+      - name: Deploy Notebooks
+        run: |
+          databricks workspace import_dir notebooks /Shared/Production/notebooks -o
