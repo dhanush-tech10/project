@@ -1,29 +1,35 @@
-name: Promote Develop To Prod
+name: Deploy To Databricks Prod
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - prod
 
 jobs:
-  promote:
-    permissions:
-      contents: write
-
+  deploy:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Configure Git
-        run: |
-          git config --global user.name "github-actions"
-          git config --global user.email "github-actions@github.com"
+      - name: Install Databricks CLI
+        run: pip install databricks-cli
 
-      - name: Merge develop into prod
+      - name: Configure Databricks
         run: |
-          git fetch origin
-          git checkout prod
-          git merge origin/develop --no-edit
-          git push origin prod
+          mkdir -p ~/.databricks
+
+          cat > ~/.databrickscfg << EOF
+          [DEFAULT]
+          host=${{ secrets.DATABRICKS_HOST }}
+          token=${{ secrets.DATABRICKS_TOKEN }}
+          EOF
+
+      - name: Verify Connection
+        run: |
+          databricks workspace ls /
+
+      - name: Deploy Notebooks
+        run: |
+          databricks workspace import_dir notebooks /Shared/Production/notebooks -o
