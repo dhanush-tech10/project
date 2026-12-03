@@ -4,9 +4,13 @@
 # MAGIC Each candidate remains isolated by run ID until reconciliation succeeds.
 # MAGIC June transactional sales, July dirty sales, streaming orders and skew data are separate scenarios.
 # MAGIC Product cost is the supplied current cost; margin is an estimate, not historical accounting margin.
+
 # COMMAND ----------
+
 # MAGIC %run ./_common
+
 # COMMAND ----------
+
 GOLD_TABLES = ['order_summary','daily_sales','product_sales','payment_reconciliation','inventory',
                'customer_current','customer_history','clickstream_daily','streaming_daily','regional_skew_sales','cleaned_daily_sales']
 
