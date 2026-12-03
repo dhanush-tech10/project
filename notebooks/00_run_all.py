@@ -35,3 +35,5 @@ for stage in ['01_preflight','02_bronze','03_silver','04_gold','05_validate_publ
     print('Starting',stage,'run',args['run_id'])
     dbutils.notebook.run('./'+stage,3600,args)
 print('Published run',args['run_id'])
+
+# TEST DEPLOYMENT 03-DEC
