@@ -1,0 +1,42 @@
+name: Deploy To Databricks Prod
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - dev          # you commit here; the workflow does the rest
+
+permissions:
+  contents: write    # needed to push to the prod branch
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - name: Show repo contents
+        run: ls -la
+
+      - name: Sync dev to prod branch
+        run: git push origin HEAD:prod --force
+
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: Verify Connection
+        run: databricks workspace list /
+
+      - name: Deploy Notebooks
+        run: databricks workspace import-dir notebooks /Shared/Production/notebooks --overwrite
+
+      - name: Run Pipeline
+        run: databricks jobs run-now ${{ secrets.DATABRICKS_JOB_ID }}
