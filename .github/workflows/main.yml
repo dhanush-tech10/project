@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - dev          # you commit here; the workflow does the rest
+      - develop         # you commit here; the workflow does the rest
 
 permissions:
   contents: write    # needed to push to the prod branch
@@ -20,7 +20,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
-          ref: dev
+          ref: develop
           fetch-depth: 0
 
       - name: Show repo contents
